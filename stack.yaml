@@ -1,0 +1,38 @@
+#this file is for production on docker swarm mode
+services:
+  blog-db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - blog-db-vol:/var/lib/mysql
+    networks:
+      - blog-app-net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+  blog-server:
+    image: navneetkumaryadav/blog-app-devops:v1   # Pushed image on docker hub
+    ports:
+      - "3001:3000"
+    environment:
+      DB_HOST: blog-db
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      NODE_ENV: production
+    networks:
+      - blog-app-net
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+      update_config:
+        order: start-first
+volumes:
+  blog-db-vol:
+
+networks:
+  blog-app-net:
+    driver: overlay

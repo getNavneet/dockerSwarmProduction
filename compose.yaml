@@ -1,10 +1,11 @@
 name: blog-app # version: (obsolete)
 
-services:
+# sercices are just like containers
+services:    
     blog-db:
         image: 'mysql'
         environment:
-            - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+            - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}  # this is required when using mysql image
         volumes:
             - blog-db-vol:/var/lib/mysql
         ports:
@@ -15,7 +16,7 @@ services:
     blog-server:
         build:
             dockerfile: Dockerfile
-            context: './'
+            context: './'  # path to Dockerfile
         container_name: blog-app-container
         ports:
             - '3001:3000'
